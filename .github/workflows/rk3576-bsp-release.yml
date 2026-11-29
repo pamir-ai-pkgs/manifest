@@ -350,6 +350,19 @@ jobs:
           go-version: '1.26.11'
           cache: false
 
+      # build.sh runs package builds in a login shell, which resolves go through
+      # /usr/local/bin rather than this job's PATH; point it at the toolchain
+      # above so the image's Go packages build with the pinned version.
+      - name: Use the pinned Go in the build's login shell
+        if: env.CHANNEL == 'stable' || env.CHANNEL == 'candidate'
+        shell: bash
+        run: |
+          goroot="$(go env GOROOT)"
+          for tool in go gofmt; do
+            sudo ln -sfn "$goroot/bin/$tool" "/usr/local/bin/$tool"
+          done
+          bash -lc 'command -v go; go version'
+
       - name: Build the OTA bundle signer
         if: env.CHANNEL == 'stable' || env.CHANNEL == 'candidate'
         shell: bash
