@@ -22,7 +22,7 @@
   <project name="linux-rockchip-tools" path="tools" revision="5a4433d9bd3533c80a9426ecb20ed02a9d0b807d"/>
   <project name="linux-rockchip-docs" path="docs" revision="342bf3dd6344f71cdb90b284e26c2c3a2aa1b661"/>
   <project name="linux-rockchip-mkosi" path="mkosi" revision="69123a42452ef162f034812b846c90742f4294e6"/>
-  <project name="linux-rockchip-bsp-tools" path="bsp-tools" revision="278572c3ad3191129f347deaadebfefc1f9a8b77">
+  <project name="linux-rockchip-bsp-tools" path="bsp-tools" revision="7a8a8bc12f35ac5e83d9b9b1d9b957ad342b8b9b">
     <linkfile src="release/CHANGELOG.md" dest="CHANGELOG.md"/>
     <linkfile src="release/README.md" dest="RELEASE.md"/>
   </project>
