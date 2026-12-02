@@ -9,14 +9,14 @@
     <linkfile src="common/scripts/rkflash.sh" dest="rkflash.sh"/>
   </project>
   <project name="linux-rockchip-u-boot" path="u-boot" revision="88077c6146972ba74950a8fbd707086f3db6327e"/>
-  <project name="linux-rockchip-kernel" path="kernel-6.1" revision="969f05a98fa05443bf9b9975ef6789dbba078ac4">
+  <project name="linux-rockchip-kernel" path="kernel-6.1" revision="ae9e39e6275ef6a4c8a849a1492a52eef446e40e">
     <linkfile src="." dest="kernel"/>
   </project>
   <project name="linux-rockchip-recovery" path="external/recovery" revision="70f1792b376475b7180d4782158f679bbc3fece2"/>
-  <project name="lapis" path="external/lapis" revision="085686cb3cb17fa623ef24805fff6ad9b3d4de9f"/>
+  <project name="lapis" path="external/lapis" revision="f9b827eb8015969d80ec7a296fd8b7867c989f20"/>
   <project name="lapis-telemetryd" path="external/lapis-telemetryd" revision="24c486971e4b93a962f8d645acbfc28a816ce568"/>
   <project name="lapis-ota" path="external/lapis-ota" revision="1e4ceb143aabe2971880ddbfa4bffe0bf4509bcc"/>
-  <project name="lapis-hwserviced" path="external/lapis-hwserviced" revision="af5b9662689fec7ba6e2e06b63d203d86265be17"/>
+  <project name="lapis-hwserviced" path="external/lapis-hwserviced" revision="97e24e4c599a86b247dc5cd71e40085c5a10401c"/>
   <project name="lapis-healthd" path="external/lapis-healthd" revision="93a5180b130bfff6f4096fa5b79966a3143e597a"/>
   <project name="linux-rockchip-rkbin" path="rkbin" revision="69dc6af2a5b7328ffcaf690808a0fce89ae94ea7"/>
   <project name="linux-rockchip-tools" path="tools" revision="5a4433d9bd3533c80a9426ecb20ed02a9d0b807d"/>
