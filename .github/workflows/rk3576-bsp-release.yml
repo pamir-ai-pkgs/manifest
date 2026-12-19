@@ -732,7 +732,23 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.PAMIR_GITHUB_TOKEN }}
+          LAPIS_CF_ACCESS_DEV: ${{ secrets.PAMIR_LAPIS_CF_ACCESS_DEV }}
         run: |
+          # The dev leg polls the dev nix channel, so its bootstrap seed fetch
+          # and the image's /var/lib/lapis-update/cf-access.json need the dev
+          # CF Access service token. Staged like the secure leg's SIT token,
+          # through mkosi's RK_LAPIS_CF_ACCESS_FILE input; mk-mkosi takes it
+          # from the build environment only (device-rockchip#93). Fail loud
+          # when absent.
+          if [ -z "${LAPIS_CF_ACCESS_DEV:-}" ]; then
+            echo "::error::PAMIR_LAPIS_CF_ACCESS_DEV secret is not set" >&2
+            exit 1
+          fi
+          cfdir=$(mktemp -d -p /dev/shm)
+          trap 'rm -rf "$cfdir"' EXIT
+          chmod 0700 "$cfdir"
+          (umask 077; printf '%s' "$LAPIS_CF_ACCESS_DEV" > "$cfdir/cf-access.json")
+          export RK_LAPIS_CF_ACCESS_FILE="$cfdir/cf-access.json"
           # DVT and nightly builds use explicit prefixes to keep their artifacts
           # separate; EVT3 otherwise retains the driver's existing layout.
           cd "$SDK_DIR"
