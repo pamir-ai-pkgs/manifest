@@ -3,26 +3,26 @@
   <remote name="github" fetch="https://github.com/pamir-ai-pkgs/" review="https://github.com/pamir-ai-pkgs/" />
   <default remote="github" revision="main" dest-branch="main" sync-j="4" sync-c="true" />
 
-  <project name="linux-rockchip-device-rockchip" path="device/rockchip" revision="c161c9fe90bcd5a9918bc0dfc8d1742fcdafd139">
+  <project name="linux-rockchip-device-rockchip" path="device/rockchip" revision="1d9706f020797239640bc3483973c7ac5ed55f87">
     <linkfile src="common/scripts/build.sh" dest="build.sh"/>
     <linkfile src="common/Makefile" dest="Makefile"/>
     <linkfile src="common/scripts/rkflash.sh" dest="rkflash.sh"/>
   </project>
-  <project name="linux-rockchip-u-boot" path="u-boot" revision="88077c6146972ba74950a8fbd707086f3db6327e"/>
-  <project name="linux-rockchip-kernel" path="kernel-6.1" revision="6a558b9100fbd6c9fe1d1d9da5c0b1d2332b40e0">
+  <project name="linux-rockchip-u-boot" path="u-boot" revision="d4d321e86089ffd262d69bfec076f39f512e1e57"/>
+  <project name="linux-rockchip-kernel" path="kernel-6.1" revision="7bde1fa945abd9e4e727c3a3de544b80b98ce69d">
     <linkfile src="." dest="kernel"/>
   </project>
-  <project name="linux-rockchip-recovery" path="external/recovery" revision="70f1792b376475b7180d4782158f679bbc3fece2"/>
-  <project name="lapis" path="external/lapis" revision="5856058b78035d25f811bd12b92aaf1a5994314a"/>
-  <project name="lapis-telemetryd" path="external/lapis-telemetryd" revision="24c486971e4b93a962f8d645acbfc28a816ce568"/>
-  <project name="lapis-ota" path="external/lapis-ota" revision="1e4ceb143aabe2971880ddbfa4bffe0bf4509bcc"/>
-  <project name="lapis-hwserviced" path="external/lapis-hwserviced" revision="7c98005d6e3592f98e7626e81878aa0108b92bdb"/>
-  <project name="lapis-healthd" path="external/lapis-healthd" revision="93a5180b130bfff6f4096fa5b79966a3143e597a"/>
+  <project name="linux-rockchip-recovery" path="external/recovery" revision="614b587872090c2864367ce9d54815164f6b3140"/>
+  <project name="lapis" path="external/lapis" revision="a7a9a1dd7ce6ff62868618bd8e309610461eaebf"/>
+  <project name="lapis-telemetryd" path="external/lapis-telemetryd" revision="fdc75adcde574c139d2b548bf713718147e51a6a"/>
+  <project name="lapis-ota" path="external/lapis-ota" revision="dabf5986fd1ba44707c4965b8aac8116c6e923d6"/>
+  <project name="lapis-hwserviced" path="external/lapis-hwserviced" revision="9e9366d21492089df3a0fe7cee6a9c22e574e002"/>
+  <project name="lapis-healthd" path="external/lapis-healthd" revision="c2b0350348ef14a7a49038ef2e8616dc12118db6"/>
   <project name="linux-rockchip-rkbin" path="rkbin" revision="69dc6af2a5b7328ffcaf690808a0fce89ae94ea7"/>
   <project name="linux-rockchip-tools" path="tools" revision="5a4433d9bd3533c80a9426ecb20ed02a9d0b807d"/>
   <project name="linux-rockchip-docs" path="docs" revision="342bf3dd6344f71cdb90b284e26c2c3a2aa1b661"/>
-  <project name="linux-rockchip-mkosi" path="mkosi" revision="d42de2c9b3d3cbd06a16856a7a2d9ddc95ed7829"/>
-  <project name="linux-rockchip-bsp-tools" path="bsp-tools" revision="e44a62f0d60c5176befcbb99ee03469dd2bc491d">
+  <project name="linux-rockchip-mkosi" path="mkosi" revision="7a6f2068e57af9d732d423c72eea6f2ec121a24b"/>
+  <project name="linux-rockchip-bsp-tools" path="bsp-tools" revision="4bf7c315f690eb71b54009f528ddbe74be9f1693">
     <linkfile src="release/CHANGELOG.md" dest="CHANGELOG.md"/>
     <linkfile src="release/README.md" dest="RELEASE.md"/>
   </project>
