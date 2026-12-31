@@ -394,6 +394,19 @@ jobs:
           python3 --version
           manifest-checkout/ci/bootstrap-workspace.sh "$SDK_DIR"
 
+      # A reviewed artifact is the only fingerprint TA input. No TA signing
+      # role, key access or signing workflow dispatch belongs in this job.
+      - name: Select fingerprint TA from the release manifest
+        shell: bash
+        run: python3 manifest-checkout/ci/stage-fpc-ta.py select "$SDK_DIR"
+
+      - name: Fetch and verify only the approved fingerprint TA
+        if: env.RK_LAPIS_FPC_TEE == 'y'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.PAMIR_GITHUB_TOKEN }}
+        run: python3 manifest-checkout/ci/stage-fpc-ta.py fetch "$SDK_DIR"
+
       - name: Converge runner build deps
         shell: bash
         run: |
@@ -621,6 +634,7 @@ jobs:
           GH_TOKEN: ${{ secrets.PAMIR_GITHUB_TOKEN }}
           RK_LAPIS_USER_PASSWORD: ${{ secrets.PAMIR_LAPIS_USER_PASSWORD }}
         run: |
+          python3 manifest-checkout/ci/stage-fpc-ta.py stage "$PROD_SDK_DIR"
           # The prod defconfig carries no password; without the secret the
           # build would ship the placeholder.
           if [ -z "${RK_LAPIS_USER_PASSWORD:-}" ]; then
@@ -682,6 +696,7 @@ jobs:
           RK_LAPIS_USER_PASSWORD: ${{ secrets.PAMIR_LAPIS_USER_PASSWORD }}
           LAPIS_CF_ACCESS_SIT: ${{ secrets.PAMIR_LAPIS_CF_ACCESS_SIT }}
         run: |
+          python3 manifest-checkout/ci/stage-fpc-ta.py stage "$SEC_SDK_DIR"
           # A production image takes the lapis password from this env; when
           # it is unset the build silently ships the defconfig placeholder,
           # so fail loud instead.
@@ -733,6 +748,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.PAMIR_GITHUB_TOKEN }}
         run: |
+          python3 manifest-checkout/ci/stage-fpc-ta.py stage "$SDK_DIR"
           # DVT and nightly builds use explicit prefixes to keep their artifacts
           # separate; EVT3 otherwise retains the driver's existing layout.
           cd "$SDK_DIR"
@@ -838,6 +854,16 @@ jobs:
           export PATH="$PATH:/usr/sbin:/sbin"
           python3 manifest-checkout/ci/ota-publish.py \
             --tag "$VERSION" --build-id "$BUILD_ID" --channel sit
+
+      - name: Clear fingerprint TA inputs from persistent SDKs
+        if: always() && env.SDK_DIR != ''
+        shell: bash
+        run: |
+          for sdk in "$SDK_DIR" "$SEC_SDK_DIR" "$PROD_SDK_DIR"; do
+            if [[ -n "$sdk" ]]; then
+              python3 manifest-checkout/ci/stage-fpc-ta.py clean "$sdk"
+            fi
+          done
 
       - name: Remove ephemeral GitHub token rewrite
         if: always()

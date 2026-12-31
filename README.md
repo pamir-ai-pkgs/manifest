@@ -168,6 +168,25 @@ run ID, not the seed run ID, and reuses its version and closure. Publication and
 SIT promotion still require the appropriate channel's OS OTA prerequisite.
 Without a seed input or pin, CI retains the existing published-bootstrap path.
 
+### Fingerprint TA image input
+
+This repository and its Actions runs are public. Keep signing workflows,
+build inputs, archives, receipts and credentials out of this repository.
+Only a signed TA intended for distribution in the image may enter the build.
+
+Leave `ci/fpc-ta-artifact.json` at `{"schema":1,"enabled":false}` until the
+private release is approved. To enable it, change the boolean to true and
+include only the reviewed 40-character `infra_commit` containing the promoted
+TA, 40-character `mkosi_commit` matching the selected manifest and 64-character
+`signed_sha256` of the approved TA. Use lowercase hexadecimal.
+
+The release workflow downloads only the hash-addressed TA from the pinned
+commit with the existing private dependency access. It checks the digest
+before staging, at each selected leg and during image finalization. An absent
+or altered file stops the build. Reuse the same pins for an unchanged TA.
+
+Run `python3 ci/test-fpc-image.py` and `python3 ci/test-stage-fpc-ta.py`.
+
 ### Local build
 
 ```bash
