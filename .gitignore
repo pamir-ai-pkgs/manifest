@@ -12,3 +12,10 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.bak
+
+# Signing materials and release artifacts belong outside the public source tree.
+/ci/ta-artifacts/
+/ci/fpc-ta-signing.json
+/ci/fpc-ta-build.json
+*.stripped.elf
+*.ta

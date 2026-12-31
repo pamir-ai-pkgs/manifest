@@ -168,55 +168,24 @@ run ID, not the seed run ID, and reuses its version and closure. Publication and
 SIT promotion still require the appropriate channel's OS OTA prerequisite.
 Without a seed input or pin, CI retains the existing published-bootstrap path.
 
-### Fingerprint TA promotion and image assembly
+### Fingerprint TA image input
 
-The image switch in `ci/fpc-ta-artifact.json` defaults to
-`{"schema":1,"enabled":false}`. Build, signing, promotion and activation are
-separate reviews. The BSP release workflow never requests a TA signature.
+This repository and its Actions runs are public. Keep signing workflows,
+build inputs, archives, receipts and credentials out of this repository.
+Only a signed TA intended for distribution in the image may enter the build.
 
-**Promotion.** Use a clean checkout of this private manifest at the reviewed
-signing request. Build `tools/ta-sign` from the exact reviewed
-`lapis-ota-infra` main commit in `ci/fpc-ta-signing.json` with Go 1.26.11.
-Prepare an external proposal file with the following fields only.
+Leave `ci/fpc-ta-artifact.json` at `{"schema":1,"enabled":false}` until the
+private release is approved. To enable it, change the boolean to true and
+include only the reviewed 40-character `infra_commit` containing the promoted
+TA, 40-character `mkosi_commit` matching the selected manifest and 64-character
+`signed_sha256` of the approved TA. Use lowercase hexadecimal.
 
-| Field | Value |
-|---|---|
-| `schema`, `enabled` | Integer 1 and boolean true |
-| `run_id`, `artifact_id` | Decimal strings from the successful manual signing run on manifest main |
-| `archive_sha256` | SHA-256 of the exact uploaded ZIP, without a prefix |
-| `receipt_sha256`, `signed_sha256` | SHA-256 of the exact receipt and signed TA from that run |
-| `signing_pin_sha256` | SHA-256 of the signing request JSON bytes at that run's commit |
-| `mkosi_commit` | Full commit for the reviewed mkosi release that supports the staged tree |
+The release workflow downloads only the hash-addressed TA from the pinned
+commit with the existing private dependency access. It checks the digest
+before staging, at each selected leg and during image finalization. An absent
+or altered file stops the build. Reuse the same pins for an unchanged TA.
 
-Use lowercase hexadecimal for all hashes. While the Actions artifact is still
-available, authenticate `gh` with read access and run the following command.
-
-```bash
-python3 ci/stage-fpc-ta.py promote /path/to/proposed-pin.json --verifier /path/to/ta-sign
-```
-
-The command validates GitHub provenance, every digest, receipt fields and the
-offline signature. It creates `ci/ta-artifacts/<archive_sha256>.zip` and
-the matching `.json` snapshot of the signing request. Preserve both files
-unchanged. Submit the pair for review with the proposed pin, signing run URL
-and artifact ID in the PR. Reviewers must independently check the successful
-workflow and exact artifact digest before merging. Promotion leaves the
-active image pin unchanged. Preserve historical pairs for rebuilds.
-
-**Activation.** In a later reviewed change, pin the matching mkosi commit
-in `rk3576-debian-ab.xml` and install the approved proposal as
-`ci/fpc-ta-artifact.json`. Confirm the SDK supplies ARM64 libteec.so.1 and
-the intended OP-TEE firmware trusts the public key before activation.
-
-Use the matching workflow revision for a release. Each SDK's selected manifest
-must match the workflow's image pin. CI builds the verifier from the archived
-signing request's infrastructure commit and verifies the committed ZIP offline.
-A new signing request or expiry of the original Actions upload leaves prior
-images reproducible. Each selected leg stages only the UUID-named TA under
-`$SDK_DIR/lapis-fpc-tee/` for mkosi to copy into `/usr/lib/optee_armtz/`.
-The release job clears the dedicated staging directories on exit.
-
-Run the offline consumer tests with `python3 ci/test-stage-fpc-ta.py`.
+Run `python3 ci/test-fpc-image.py` and `python3 ci/test-stage-fpc-ta.py`.
 
 ### Local build
 

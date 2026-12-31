@@ -400,26 +400,12 @@ jobs:
         shell: bash
         run: python3 manifest-checkout/ci/stage-fpc-ta.py select "$SDK_DIR"
 
-      - name: Set up Go for offline fingerprint verification
-        if: env.RK_LAPIS_FPC_TEE == 'y' && env.CHANNEL != 'stable' && env.CHANNEL != 'candidate'
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version: '1.26.11'
-          cache: false
-
-      - name: Verify pinned fingerprint TA once for all image legs
+      - name: Fetch and verify only the approved fingerprint TA
         if: env.RK_LAPIS_FPC_TEE == 'y'
         shell: bash
-        run: |
-          set -euo pipefail
-          work=$(mktemp -d "$RUNNER_TEMP/fpc-ta.XXXXXXXX")
-          # Use the existing ephemeral private repository URL rewrite.
-          git init -q "$work/src"
-          git -C "$work/src" fetch -q --depth 1 https://github.com/pamir-ai-pkgs/lapis-ota-infra "$FPC_TA_INFRA_SHA"
-          git -C "$work/src" checkout -q --detach "$FPC_TA_INFRA_SHA"
-          test "$(git -C "$work/src" rev-parse HEAD)" = "$FPC_TA_INFRA_SHA"
-          (cd "$work/src/tools/ta-sign" && GOTOOLCHAIN=local go build -mod=readonly -o "$work/ta-sign" .)
-          python3 manifest-checkout/ci/stage-fpc-ta.py verify "$SDK_DIR" --verifier "$work/ta-sign"
+        env:
+          GH_TOKEN: ${{ secrets.PAMIR_GITHUB_TOKEN }}
+        run: python3 manifest-checkout/ci/stage-fpc-ta.py fetch "$SDK_DIR"
 
       - name: Converge runner build deps
         shell: bash
