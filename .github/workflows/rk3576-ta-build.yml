@@ -1,0 +1,45 @@
+name: RK3576 unsigned fingerprint TA
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository == 'pamir-ai-pkgs/manifest' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    # A dedicated ephemeral Linux runner holds approved read-only input archives.
+    runs-on:
+      group: rk3576-ta-build
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: source
+        run: python3 ci/fpc_ta_signing.py source
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: pamir-ai-pkgs/lapis-hwserviced
+          ref: ${{ steps.source.outputs.source_commit }}
+          token: ${{ secrets.TA_SOURCE_READ_TOKEN }}
+          persist-credentials: false
+          path: hwserviced
+          sparse-checkout: /tools/fp-hw-approval-poc/ta/
+          sparse-checkout-cone-mode: false
+      - run: python3 ci/fpc_ta_signing.py build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: archive
+        with:
+          name: lapis-fpc-ta-unsigned
+          path: unsigned/
+          if-no-files-found: error
+      - name: Record the review inputs
+        env:
+          ARTIFACT_ID: ${{ steps.archive.outputs.artifact-id }}
+          ARCHIVE_SHA: ${{ steps.archive.outputs.artifact-digest }}
+        run: |
+          {
+            echo "Unsigned run $GITHUB_RUN_ID, artifact $ARTIFACT_ID, archive SHA-256 $ARCHIVE_SHA"
+            cat unsigned/build.json
+          } >> "$GITHUB_STEP_SUMMARY"
